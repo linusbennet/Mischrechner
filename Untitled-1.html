@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro 2-Takt Mixer</title>
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --secondary: #3a7bd5;
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --text: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #121212 0%, #1c1c1c 100%);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2 {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            background: #2a2a2a;
+            border: 2px solid var(--secondary);
+            border-radius: 8px;
+            color: white;
+            padding: 12px;
+            font-size: 1.2rem;
+            width: 150px;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input[type="number"]:focus {
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .quick-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .res-box {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .res-box span {
+            display: block;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: var(--secondary);
+            color: white;
+            padding: 15px 10px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            text-align: center;
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.03);
+        }
+
+        .benzin-col {
+            font-weight: bold;
+            color: var(--primary);
+            background: rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .card { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>⚡ 2-Takt Mischprofi</h2>
+
+        <div class="card">
+            <div class="input-group">
+                <label>Benzinmenge (Liter)</label>
+                <input type="number" id="literInput" step="0.1" value="5.0" oninput="calculate()">
+            </div>
+            
+            <div class="quick-results">
+                <div class="res-box">1:25<span><small id="r25">-</small> ml</span></div>
+                <div class="res-box">1:33<span><small id="r33">-</small> ml</span></div>
+                <div class="res-box">1:40<span><small id="r40">-</small> ml</span></div>
+                <div class="res-box">1:50<span><small id="r50">-</small> ml</span></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0">Referenztabelle</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr id="headerRow">
+                            <th>Liter</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ratios = [10, 20, 25, 33, 40, 50, 60, 80];
+        const tableSteps = [0.01, 0.5, 1, 2, 5, 10, 20, 50, 100];
+
+        // Header generieren
+        const hRow = document.getElementById('headerRow');
+        ratios.forEach(r => {
+            const th = document.createElement('th');
+            th.innerText = "1:" + r;
+            hRow.appendChild(th);
+        });
+
+        // Live Rechner Funktion
+        function calculate() {
+            const L = document.getElementById('literInput').value;
+            [25, 33, 40, 50].forEach(r => {
+                const res = (L / r) * 1000;
+                document.getElementById('r' + r).innerText = res.toLocaleString('de-DE', {maximumFractionDigits: 1});
+            });
+        }
+
+        // Tabelle generieren
+        const tBody = document.getElementById('tableBody');
+        tableSteps.forEach(L => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td class="benzin-col">${L.toFixed(2)} L</td>`;
+            
+            ratios.forEach(r => {
+                const ml = (L / r) * 1000;
+                let display = ml >= 1000 ? (ml/1000).toFixed(2) + " L" : Math.round(ml) + " ml";
+                tr.innerHTML += `<td>${display}</td>`;
+            });
+            tBody.appendChild(tr);
+        });
+
+        // Initialer Aufruf
+        calculate();
+    </script>
+</body>
+</html>
